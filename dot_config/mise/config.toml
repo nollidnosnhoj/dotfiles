@@ -3,7 +3,8 @@ experimental = true
 
 [tools]
 aspire = "latest"
-azure = "latest"
+# pymsalruntime does not yet provide Python 3.15 wheels on macOS.
+azure = { version = "latest", python = "3.14" }
 bun = "latest"
 claude = "latest"
 dotnet = "10"
