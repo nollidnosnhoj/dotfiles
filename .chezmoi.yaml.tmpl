@@ -40,19 +40,22 @@ data:
     wsl: {{ $wsl }}
     packages:
         arch:
+        # Shared CLI tools for headless and desktop machines.
         - btop
         - fastfetch
         - fish
         - git
         - less
+        - libnewt
         - neovim
         - pacman-contrib
         - starship
         - usage
         - wget
-        - xdg-utils
         - yazi
         - zoxide
+        {{ if $desktop -}}
+        # Desktop-only applications, services, themes, and fonts.
         - adw-gtk-theme
         - cliphist
         - ddcutil
@@ -62,7 +65,6 @@ data:
         - gvfs
         - helium-browser-bin
         - kitty
-        - libnewt
         - luciole-git
         - noto-fonts
         - noto-fonts-cjk
@@ -76,8 +78,10 @@ data:
         - xdg-desktop-portal
         - xdg-desktop-portal-gtk
         - xdg-terminal-exec
+        - xdg-utils
         - xwayland-satellite
         - zed
+        {{ end -}}
         darwin:
             taps:
             formulae:
