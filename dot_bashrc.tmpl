@@ -190,8 +190,8 @@ killport() {
 }
 
 {{ if .wsl -}}
-if shopt -q login_shell && [[ -x /usr/bin/wsl2-ssh-agent ]]; then
-    eval "$(/usr/bin/wsl2-ssh-agent)"
+if [[ -x /usr/bin/wsl2-ssh-agent ]]; then
+    eval "$(/usr/bin/wsl2-ssh-agent -format bash)"
 fi
 {{ end -}}
 

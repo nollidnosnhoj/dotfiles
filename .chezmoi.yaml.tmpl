@@ -42,6 +42,7 @@ data:
         arch:
         # Shared CLI tools for headless and desktop machines.
         - btop
+        - chezmoi
         - fastfetch
         - fish
         - git
@@ -54,6 +55,9 @@ data:
         - wget
         - yazi
         - zoxide
+        {{ if $wsl -}}
+        - wsl2-ssh-agent
+        {{ end -}}
         {{ if $desktop -}}
         # Desktop-only applications, services, themes, and fonts.
         - adw-gtk-theme
