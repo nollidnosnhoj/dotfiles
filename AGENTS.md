@@ -2,14 +2,17 @@
 
 ## Source vs. live configuration
 - This is chezmoi's source state, not an application. Edit files here: `dot_config/` maps to `~/.config/`, and `dot_local/` to `~/.local/`. `executable_` and `private_` are chezmoi attributes; `.tmpl` files use Go templates, despite VS Code's Handlebars association.
-- `.chezmoi.yaml.tmpl` defines host data and package lists. Linux hosts prompt for a saved `desktop` boolean, and WSL is detected automatically via the `wsl` boolean. `.chezmoiignore` uses destination paths. `.chezmoitemplates/arch-based` resolves `archBased` for the shared Arch Linux and CachyOS package installer and falls back to `osid` for older configs. Most of their desktop configuration also requires `desktop=true`.
-- Preview with `chezmoi --no-pager diff ~/.config/<tool>/<file>` (destination path), or render a source template with `chezmoi execute-template --file dot_config/<tool>/<file>.tmpl`. Rendering on this machine only checks its current host branch.
-- Treat `chezmoi apply` as deployment, not validation: `.chezmoiscripts/run_onchange_*` can install packages, upgrade the system, enable services, and change desktop defaults. Apply only when requested, scoped to intended targets.
+- Treat `chezmoi apply` as deployment, not validation: `.chezmoiscripts/run_onchange_*` can bootstrap package managers, install packages, upgrade the system, and change desktop defaults. Apply only when requested, scoped to intended targets.
+- To capture existing live changes, `dotfiles-sync --dry-run --verbose` previews and `dotfiles-sync ~/.config/<tool>` scopes the capture. It wraps `chezmoi re-add`, preserving encryption and skipping templates and untracked files. Edit templates here; use `chezmoi add <path>` explicitly for new files, not whole config directories. See `README.md`.
 - Source-state reads can run `.decrypt-private-key.sh`, which prompts for a passphrase if `~/.config/chezmoi/key.txt` is missing. Keep the identity outside Git; `key.txt.age` is the encrypted bootstrap key.
-- Keep repository-only guidance in `.chezmoiignore`, like `README.md` and `AGENTS.md`, so it is not deployed into `$HOME`.
+- `.chezmoiignore` uses destination paths, not source attribute names. Keep repository-only documentation listed there, as `README.md` and `AGENTS.md` are, so it is not deployed into `$HOME`.
 
-## Deployed configuration
+## Host and package boundaries
+- `.chezmoi.yaml.tmpl` defines host data and native package lists. Linux hosts prompt for a saved `desktop` boolean; `wsl` is detected from the kernel release.
+- Use `.chezmoitemplates/arch-based` for shared Arch Linux/CachyOS conditions: it resolves `archBased` with an `osid` fallback for older configs. Most desktop configuration also requires `desktop=true`; check both template guards and `.chezmoiignore`.
+- Developer tools are managed in `dot_config/mise/config.toml`; native packages are in `.chezmoi.yaml.tmpl`. The mise install hook hashes that TOML, so tool-list edits retrigger installation on apply. Before removing migrated native packages, install and verify their mise replacements in a new shell (`TODO-package-migration.md`).
 - The OpenCode configuration under `dot_config/opencode/` is deployed user configuration, not a root project config.
 
 ## Focused verification
-- There is no root build/lint/test pipeline or CI configuration. Check the affected tool or render its template rather than inventing a package-manager workflow.
+- There is no root build/lint/test pipeline or CI. Preview a destination with `chezmoi --no-pager diff ~/.config/<tool>/<file>`; render a source template with `chezmoi execute-template --file dot_config/<tool>/<file>.tmpl`.
+- Rendering here only checks the current host branch. Some templates and ignore rules use `lookPath`, so output also depends on installed commands/PATH. Syntax-check rendered shell scripts, not raw Go templates, without executing them.
