@@ -77,6 +77,12 @@ autostart = [
 # hdr = "auto"
 # sdr_transfer = "gamma22" # Or "srgb" for piecewise SDR decoding in HDR.
 
+[output.eDP-2]
+mode = "2560x1600@165"
+scale = 1.5
+layout.mode = "scrolling"
+layout.scrolling.default_extent_fraction = 0.80
+
 # ==============================================================================
 # Appearance
 # Blur uses a smaller radius than the built-in default.
@@ -190,7 +196,7 @@ numlock_toggle = true
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = { action = "session-quit", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+B" = { action = "spawn floorp", repeat = false }
+"Mod+B" = { action = "spawn helium-browser", repeat = false }
 "Mod+N" = { action = "spawn luciole", repeat = false }
 "Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
@@ -228,8 +234,8 @@ numlock_toggle = true
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Ctrl+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"
 "Mod+Minus" = "window-modify-primary-extent -0.02"
@@ -287,7 +293,7 @@ numlock_toggle = true
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
 mode = "master"
-extent_presets = [0.35, 0.5]
+extent_presets = [0.5, 0.75, 1]
 
 # What a tiled window's own maximize button does: "column" fills the column,
 # "edges" fills the usable area without struts, gaps, or borders. The
@@ -296,11 +302,6 @@ extent_presets = [0.35, 0.5]
 
 [layout.stacking]
 # drop_zones = false # Disable edge and corner drop zones when dragging in the stacking layout.
-
-[layout.scrolling]
-default_extent_fraction = 0.35
-# Center the window picked in the overview, as column-center would.
-# center_on_overview_select = true
 
 [layout.master]
 position = "center"
