@@ -769,8 +769,6 @@ do
       filetypes = { 'yaml', 'yaml.docker-compose', 'yaml.gitlab' },
     },
 
-    stylua = {}, -- Used to format Lua code
-
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
       on_init = function(client)
@@ -828,7 +826,12 @@ do
   -- You can press `g?` for help in this menu.
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
-    -- You can add other tools here that you want Mason to install
+    'markdownlint-cli2',
+    'prettier',
+    'shellcheck',
+    'shfmt',
+    'stylua',
+    'taplo',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -846,35 +849,49 @@ end
 do
   -- [[ Formatting ]]
   vim.pack.add { gh 'stevearc/conform.nvim' }
+  local formatters_by_ft = {
+    fish = { 'fish_indent' },
+    go = { 'gofmt' },
+    javascript = { 'prettier' },
+    javascriptreact = { 'prettier' },
+    lua = { 'stylua' },
+    sh = { 'shfmt' },
+    toml = { 'taplo' },
+    typescript = { 'prettier' },
+    typescriptreact = { 'prettier' },
+  }
+
+  local function is_chezmoi_template(bufnr)
+    -- Chezmoi templates may contain directives that the formatter cannot parse.
+    return vim.endswith(vim.api.nvim_buf_get_name(bufnr), '.tmpl')
+  end
+
   require('conform').setup {
     notify_on_error = false,
-    format_on_save = function(bufnr)
-      -- You can specify filetypes to autoformat on save here:
-      local enabled_filetypes = {
-        -- lua = true,
-        -- python = true,
-      }
-      if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
-      else
-        return nil
-      end
-    end,
     default_format_opts = {
       lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
     },
-    -- You can also specify external formatters in here.
-    formatters_by_ft = {
-      -- rust = { 'rustfmt' },
-      -- Conform can also run multiple formatters sequentially
-      -- python = { "isort", "black" },
-      --
-      -- You can use 'stop_after_first' to run the first available formatter from the list
-      -- javascript = { "prettierd", "prettier", stop_after_first = true },
+    formatters_by_ft = formatters_by_ft,
+    format_on_save = function(bufnr)
+      if not formatters_by_ft[vim.bo[bufnr].filetype] or is_chezmoi_template(bufnr) then return end
+      return { bufnr = bufnr, lsp_format = 'never' }
+    end,
+    formatters = {
+      stylua = {
+        prepend_args = function(_, ctx)
+          -- Use the same style in the chezmoi source and deployed config.
+          local config = vim.fs.find({ '.stylua.toml', 'stylua.toml', 'dot_stylua.toml' }, { path = ctx.dirname, upward = true, type = 'file' })[1]
+          if config and vim.fs.basename(config) == 'dot_stylua.toml' then return { '--config-path', config } end
+          return {}
+        end,
+      },
     },
   }
 
-  vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>f', function()
+    if is_chezmoi_template(0) then return end
+    require('conform').format { async = true }
+  end, { desc = '[F]ormat buffer' })
 end
 
 -- ============================================================
@@ -1041,9 +1058,10 @@ do
   --
   -- require 'kickstart.plugins.debug'
   -- require 'kickstart.plugins.indent_line'
-  -- require 'kickstart.plugins.lint'
   -- require 'kickstart.plugins.autopairs'
   -- require 'kickstart.plugins.neo-tree'
+
+  require 'custom.plugins.lint'
 
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
   --
