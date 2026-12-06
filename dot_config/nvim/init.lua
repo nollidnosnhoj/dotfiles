@@ -728,21 +728,46 @@ do
     end,
   })
 
+  -- Helm templates and values need their own filetypes for helm_ls to attach.
+  local function helm_filetype(path)
+    local chart_root = vim.fs.root(path, 'Chart.yaml')
+    if not chart_root then return end
+
+    local relative_path = vim.fs.relpath(chart_root, path)
+    if not relative_path then return end
+    if vim.startswith(relative_path, 'templates/') then return 'helm' end
+    if relative_path:match '^values[^/]*%.ya?ml$' then return 'yaml.helm-values' end
+  end
+
+  vim.filetype.add {
+    pattern = {
+      ['.*/templates/.*%.ya?ml'] = helm_filetype,
+      ['.*/templates/.*%.tpl'] = helm_filetype,
+      ['.*/templates/.*%.txt'] = helm_filetype,
+      ['.*/values[^/]*%.ya?ml'] = helm_filetype,
+    },
+  }
+
   -- Enable the following language servers
   --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
-    -- gopls = {},
-    -- pyright = {},
-    -- tsc = {},
-    --
-    -- Some languages (like rust) have entire language plugins that can be useful:
-    --    https://github.com/mrcjkb/rustaceanvim
-    --
-    -- But for many setups, the LSP (`rust_analyzer`) will work just fine
-    -- rust_analyzer = {},
+    csharp_ls = {},
+    fsautocomplete = {
+      -- Mason's FsAutoComplete targets .NET 8; allow it to run on mise's .NET 10.
+      cmd_env = { DOTNET_ROLL_FORWARD = vim.env.DOTNET_ROLL_FORWARD or 'Major' },
+    },
+    gopls = {},
+    helm_ls = { workspace_required = true },
+    jdtls = {},
+    jqls = {},
+    ts_ls = {},
+    ty = {},
+    yamlls = {
+      -- Helm runs its own YAML language server for chart templates and values.
+      filetypes = { 'yaml', 'yaml.docker-compose', 'yaml.gitlab' },
+    },
 
     stylua = {}, -- Used to format Lua code
 
