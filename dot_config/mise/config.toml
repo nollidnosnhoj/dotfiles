@@ -1,5 +1,6 @@
 [settings]
 experimental = true
+idiomatic_version_file_enable_tools = ["dotnet", "go", "node", "bun"]
 
 [tools]
 aspire = "latest"
