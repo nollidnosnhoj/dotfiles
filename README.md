@@ -4,13 +4,26 @@ My dotfiles, managed by [chezmoi](https://www.chezmoi.io/).
 
 ## Setup
 
-Once `chezmoi` and `git` are installed, initialize from this repository. On Linux,
-answer the desktop-environment prompt to match the machine:
+Once `chezmoi` and `git` are installed, initialize from this repository. Choose
+the host type when prompted:
+
+| Host type | Machine | OS |
+| --- | --- | --- |
+| `desktop` | Minisforum PC | Arch Linux |
+| `laptop` | Framework 16 | CachyOS |
+| `work` | Work MacBook | macOS |
+| `wsl` | WSL setup | Arch Linux |
 
 ```sh
 chezmoi init nollidnosnhoj/dotfiles
 chezmoi --no-pager diff
 ```
+
+The choice is saved as `.hostType` and reused on later initialization. On an
+existing installation, run `chezmoi init` once to choose a host type. The
+`desktop` and `laptop` types enable Linux desktop configuration; `wsl` enables
+WSL-specific configuration, and `work` selects your work Git identity.
+The distro ID remains detected from the actual OS.
 
 If the age key is not already installed, chezmoi will prompt for the encrypted
 bootstrap key's passphrase when reading the source state.
@@ -24,11 +37,17 @@ first apply; changed `run_onchange` scripts can trigger them again.
 
 - Native package lists live in `.chezmoi.yaml.tmpl`: Arch Linux and CachyOS share
   `.packages.arch`, while macOS uses `.packages.darwin`.
+- On Arch Linux and CachyOS, `run_onchange_before_` scripts set up missing
+  CachyOS and Chaotic-AUR repositories before package installation. Existing
+  repositories are left alone. The upstream CachyOS installer selects repositories
+  for the CPU, installs CachyOS's `pacman`, and performs a system upgrade;
+  x86-64-v3 or newer is required for a new CachyOS repository setup.
 - Developer tools and runtimes live in `dot_config/mise/config.toml`. Changing
   this file retriggers `mise install` on the next apply.
 
 CachyOS keeps its own `linux-cachyos` ID and shares Arch Linux's desktop
-configuration when the machine is configured with `desktop=true`.
+configuration. Templates check `.hostType` directly: `desktop` and `laptop`
+enable desktop features on Arch-based Linux, while `wsl` enables WSL features.
 
 Before removing native packages replaced by mise tools, install the replacements
 and verify them in a new shell. See [the migration checklist](TODO-package-migration.md).

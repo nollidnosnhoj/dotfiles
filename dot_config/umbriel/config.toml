@@ -157,11 +157,11 @@ numlock_toggle = true
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
 mode = "master"
-extent_presets = [0.5, 0.75, 1]
+extent_presets = [0.35, 0.45, 0.55]
 
 [layout.master]
 position = "center"
-default_width_fraction = 0.55
+default_width_fraction = 0.45
 new_on_top = false
 new_becomes_master = false
 

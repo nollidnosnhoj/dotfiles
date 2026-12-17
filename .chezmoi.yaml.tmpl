@@ -1,23 +1,23 @@
-{{- $desktop := false -}}
+{{- $hostTypes := list "desktop" "laptop" "work" "wsl" -}}
+{{- $hostType := "" -}}
+{{- if hasKey . "hostType" -}}
+{{-     $hostType = .hostType -}}
+{{- else -}}
+{{-     $hostType = promptChoice "Host type" $hostTypes -}}
+{{- end -}}
+{{- if not (has $hostType $hostTypes) -}}
+{{-     fail (printf "Invalid hostType %q: expected desktop, laptop, work, or wsl" $hostType) -}}
+{{- end -}}
+
 {{- $osid := .chezmoi.os -}}
 {{- $email := "me@nollidnosnhoj.com" -}}
 {{- $name := "Dillon Johnson" -}}
-{{- $wsl := false -}}
 
 {{- if (and (eq .chezmoi.os "linux") (hasKey .chezmoi.osRelease "id")) -}}
 {{-     $osid = printf "%s-%s" .chezmoi.os .chezmoi.osRelease.id -}}
 {{- end -}}
 
-{{- if eq .chezmoi.os "linux" -}}
-{{-     $wsl = (.chezmoi.kernel.osrelease | lower | contains "microsoft") -}}
-{{-     if hasKey . "desktop" -}}
-{{-         $desktop = .desktop -}}
-{{-     else -}}
-{{-         $desktop = promptBool "Does this machine have a desktop environment" -}}
-{{-     end -}}
-{{- end -}}
-
-{{- if eq $osid "darwin" -}}
+{{- if eq $hostType "work" -}}
 {{-     $email = "rjohnson@gericall.nl" -}}
 {{-     $name = "Randall Dillon Johnson" -}}
 {{- end -}}
@@ -32,12 +32,10 @@ hooks:
         pre:
             command: ".local/share/chezmoi/.decrypt-private-key.sh"
 data:
+    hostType: {{ $hostType | quote }}
     name: {{ $name | quote }}
     osid: {{ $osid | quote }}
-    archBased: {{ includeTemplate "arch-based" (dict "osid" $osid) }}
     email: {{ $email | quote }}
-    desktop: {{ $desktop }}
-    wsl: {{ $wsl }}
     packages:
         arch:
         # Shared CLI tools for headless and desktop machines.
@@ -52,16 +50,17 @@ data:
         - libnewt
         - neovim
         - pacman-contrib
+        - rate-mirrors
         - starship
         - usage
         - unzip
         - wget
         - yazi
         - zoxide
-        {{ if $wsl -}}
+        {{ if eq $hostType "wsl" -}}
         - wsl2-ssh-agent
         {{ end -}}
-        {{ if $desktop -}}
+        {{ if and (eq .chezmoi.os "linux") (eq $hostType "desktop" "laptop") -}}
         # Desktop-only applications, services, themes, and fonts.
         - adw-gtk-theme
         - brave-origin-bin

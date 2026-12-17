@@ -8,9 +8,11 @@
 .config/fish/conf.d/orbstack.fish
 {{ end -}}
 
-{{ $archBased := eq (includeTemplate "arch-based" .) "true" -}}
-{{ if not (and $archBased .desktop) -}}
-.chezmoiscripts/archlinux-02-set-xdg-mime-defaults.sh
+{{ if not (and (eq .chezmoi.os "linux") (eq .hostType "desktop" "laptop")) -}}
+.chezmoiscripts/linux-02-set-xdg-mime-defaults.sh
+{{ end -}}
+
+{{ if not (and (eq .osid "linux-arch" "linux-cachyos") (eq .hostType "desktop" "laptop")) -}}
 .config/btop/
 .config/foot/
 .config/kitty/
@@ -20,15 +22,17 @@
 .local/share/applications/fastfetch-kitty.desktop
 {{ end -}}
 
-{{ if not $archBased -}}
+{{ if not (eq .osid "linux-arch" "linux-cachyos") -}}
 .chezmoiscripts/archlinux-00-install-packages.sh
+.chezmoiscripts/archlinux-00-setup-cachyos-repositories.sh
+.chezmoiscripts/archlinux-01-setup-chaotic-aur.sh
 {{ end -}}
 
 {{ if ne .osid "darwin" -}}
 .chezmoiscripts/darwin-00-install-packages.sh
 {{ end -}}
 
-{{ if not .wsl -}}
+{{ if ne .hostType "wsl" -}}
 .config/fish/conf.d/wsl2-ssh-agent.fish
 {{ end -}}
 

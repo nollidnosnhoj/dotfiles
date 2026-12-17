@@ -3,7 +3,7 @@
 	email = {{ .email | quote }}
 {{- if eq .osid "darwin" }}
 	signingkey = "~/.ssh/id_rsa.pub"
-{{- else if .wsl }}
+{{- else if eq .hostType "wsl" }}
 	signingkey = "key::ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINCNc055cx8wrqdGVqvc75Ihz+xqOyRudUk13g1/K6P0 me@nollidnosnhoj.com"
 {{- else }}
 	signingkey = "~/.ssh/id_ed25519.pub"

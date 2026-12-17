@@ -4,12 +4,50 @@
 {{- $hasMise := lookPath "mise" -}}
 {{- $hasShelly := lookPath "shelly" -}}
 
-{{ if $hasBrew }}
+{{ if and (eq .osid "darwin") (eq .hostType "work") $hasBrew }}
 echo "Updating Homebrew packages..."
 brew update
 brew upgrade
 echo "Updating Homebrew casks..."
 brew upgrade --cask --greedy
+{{ end }}
+{{ if and (eq .osid "linux-arch" "linux-cachyos") (eq .hostType "desktop" "laptop") (or $hasParu $hasShelly) }}
+update_mirrors() (
+    mirror_dir=$(mktemp -d) || exit 1
+    trap 'rm -rf -- "$mirror_dir"' EXIT
+
+    echo "Ranking Arch Linux mirrors..."
+    if rate-mirrors --save="$mirror_dir/arch" --disable-untested-fallback arch \
+        && grep -Eq '^Server[[:space:]]*=' "$mirror_dir/arch"; then
+        sudo install -m 644 --backup=simple --suffix=-backup \
+            "$mirror_dir/arch" /etc/pacman.d/mirrorlist || exit 1
+    else
+        echo "Warning: Arch mirror ranking failed; keeping the existing mirrorlist." >&2
+    fi
+
+    if [[ -f /etc/pacman.d/cachyos-mirrorlist ]]; then
+        echo "Ranking CachyOS mirrors..."
+        if rate-mirrors --save="$mirror_dir/cachyos" --disable-untested-fallback cachyos --arch=auto \
+            && grep -Eq '^Server[[:space:]]*=' "$mirror_dir/cachyos"; then
+            # Reuse the ranking, preserving each list's architecture-specific path.
+            for variant in '' '-v3' '-v4'; do
+                mirrorlist="/etc/pacman.d/cachyos${variant}-mirrorlist"
+                [[ -f "$mirrorlist" ]] || continue
+                arch_suffix=${variant//-/_}
+                sed 's|[$]arch/|$arch'"$arch_suffix"'/|g' \
+                    "$mirror_dir/cachyos" > "$mirror_dir/mirrorlist" || exit 1
+                sudo install -m 644 --backup=simple --suffix=-backup \
+                    "$mirror_dir/mirrorlist" "$mirrorlist" || exit 1
+            done
+        else
+            echo "Warning: CachyOS mirror ranking failed; keeping the existing mirrorlists." >&2
+        fi
+    fi
+)
+
+if command -v rate-mirrors >/dev/null 2>&1; then
+    update_mirrors || exit 1
+fi
 {{ end }}
 {{ if $hasParu }}
 echo "Updating Arch Linux and AUR packages (including Git packages)..."

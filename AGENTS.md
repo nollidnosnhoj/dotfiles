@@ -8,8 +8,8 @@
 - `.chezmoiignore` uses destination paths, not source attribute names. Keep repository-only documentation listed there, as `README.md` and `AGENTS.md` are, so it is not deployed into `$HOME`.
 
 ## Host and package boundaries
-- `.chezmoi.yaml.tmpl` defines host data and native package lists. Linux hosts prompt for a saved `desktop` boolean; `wsl` is detected from the kernel release.
-- Use `.chezmoitemplates/arch-based` for shared Arch Linux/CachyOS conditions: it resolves `archBased` with an `osid` fallback for older configs. Most desktop configuration also requires `desktop=true`; check both template guards and `.chezmoiignore`.
+- `.chezmoi.yaml.tmpl` defines host data and native package lists. Initialization prompts for a saved `hostType` (`desktop`, `laptop`, `work`, or `wsl`); templates use it directly rather than separate desktop/WSL flags. `osid` remains auto-detected from the OS.
+- Use `eq .osid "linux-arch" "linux-cachyos"` for shared Arch Linux/CachyOS conditions. Most desktop configuration also requires `hostType` to be `desktop` or `laptop`; check both template guards and `.chezmoiignore`.
 - Developer tools are managed in `dot_config/mise/config.toml`; native packages are in `.chezmoi.yaml.tmpl`. The mise install hook hashes that TOML, so tool-list edits retrigger installation on apply. Before removing migrated native packages, install and verify their mise replacements in a new shell (`TODO-package-migration.md`).
 - The OpenCode configuration under `dot_config/opencode/` is deployed user configuration, not a root project config.
 

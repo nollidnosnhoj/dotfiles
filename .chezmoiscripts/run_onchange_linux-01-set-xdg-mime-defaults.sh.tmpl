@@ -1,4 +1,4 @@
-{{- if and (eq (includeTemplate "arch-based" .) "true") .desktop -}}
+{{- if and (eq .chezmoi.os "linux") (eq .hostType "desktop" "laptop") -}}
 #!/bin/bash
 set -euo pipefail
 
@@ -23,5 +23,9 @@ xdg-mime default mullvad-browser.desktop application/pdf
 xdg-mime default brave-origin.desktop \
     text/html application/xhtml+xml \
     x-scheme-handler/http x-scheme-handler/https
-xdg-settings set default-web-browser brave-origin.desktop
+if command -v xdg-settings >/dev/null 2>&1; then
+    xdg-settings set default-web-browser brave-origin.desktop
+else
+    echo "xdg-settings not found; skipping default browser setting"
+fi
 {{- end -}}

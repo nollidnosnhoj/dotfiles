@@ -1,4 +1,4 @@
-{{ if and (eq (includeTemplate "arch-based" .) "true") .desktop -}}
+{{ if eq .osid "linux-arch" "linux-cachyos" -}}
 if not set -q SSL_CERT_DIR
     set -gx SSL_CERT_DIR /etc/ssl/certs
 end

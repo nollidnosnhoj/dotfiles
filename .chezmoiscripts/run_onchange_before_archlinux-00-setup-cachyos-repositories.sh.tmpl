@@ -1,0 +1,45 @@
+{{ if eq .osid "linux-arch" "linux-cachyos" -}}
+#!/bin/bash
+set -euo pipefail
+
+repositories=$(pacman-conf --repo-list)
+if grep -Eq '^cachyos($|-)' <<< "$repositories"; then
+    echo "CachyOS repositories are already configured; skipping setup."
+    exit 0
+fi
+
+# The upstream installer requires x86-64-v3 or newer.
+if [[ $(uname -m) != x86_64 ]]; then
+    echo "CachyOS repositories require an x86_64 CPU." >&2
+    exit 1
+fi
+cpu_support=$(/lib/ld-linux-x86-64.so.2 --help)
+if ! grep -Fq 'x86-64-v3 (supported, searched)' <<< "$cpu_support"; then
+    echo "CachyOS repositories require x86-64-v3 CPU support." >&2
+    exit 1
+fi
+
+# Use a full upgrade rather than risking a partial upgrade for prerequisites.
+sudo pacman -Syu --needed curl gawk gcc
+
+setup_dir=$(mktemp -d)
+trap 'rm -rf -- "$setup_dir"' EXIT
+
+# Official installer: https://wiki.cachyos.org/features/optimized_repos/
+curl --fail --location --output "$setup_dir/cachyos-repo.tar.xz" \
+    https://mirror.cachyos.org/cachyos-repo.tar.xz
+tar --extract --xz --file "$setup_dir/cachyos-repo.tar.xz" \
+    --directory "$setup_dir" --no-same-owner
+
+echo "Setting up CachyOS repositories using the upstream CPU-aware installer..."
+(
+    cd "$setup_dir/cachyos-repo"
+    sudo bash ./cachyos-repo.sh --install
+)
+
+repositories=$(pacman-conf --repo-list)
+if ! grep -Eq '^cachyos($|-)' <<< "$repositories"; then
+    echo "CachyOS repository setup did not enable any repositories." >&2
+    exit 1
+fi
+{{ end -}}
