@@ -30,6 +30,9 @@ autostart = [
     "wl-paste --type image --watch cliphist store"
 ]
 
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
 # ==============================================================================
 # Outputs
 # Outputs are machine-specific. Run `umbriel outputs` to find names and modes.
@@ -68,7 +71,7 @@ numlock_toggle = true
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = { action = "session-quit", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+B" = { action = "spawn helium-browser", repeat = false }
+"Mod+B" = { action = "spawn brave-origin", repeat = false }
 "Mod+N" = { action = "spawn luciole", repeat = false }
 "Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
