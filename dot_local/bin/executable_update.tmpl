@@ -2,7 +2,83 @@
 {{- $hasParu := lookPath "paru" -}}
 {{- $hasBrew := lookPath "brew" -}}
 {{- $hasMise := lookPath "mise" -}}
-{{- $hasShelly := lookPath "shelly" -}}
+{{- $hasShelly := lookPath "shelly" }}
+
+count_lines() {
+    wc -l | tr -d '[:space:]'
+}
+
+count_updates() {
+    local total=0
+{{ if $hasBrew }}
+    local brew_count
+    brew_count="$({ brew outdated --quiet 2>/dev/null || true; } | count_lines)"
+    total=$((total + brew_count))
+{{ end }}
+{{ if $hasParu }}
+    local pacman_count=0 aur_count
+    if command -v checkupdates >/dev/null 2>&1; then
+        pacman_count="$({ checkupdates 2>/dev/null || true; } | count_lines)"
+    fi
+
+    aur_count="$({ paru -Qua 2>/dev/null || true; } | count_lines)"
+    total=$((total + pacman_count + aur_count))
+{{ end }}
+{{ if $hasMise }}
+    local mise_count
+    mise_count="$({ mise outdated 2>/dev/null || true; } | awk 'NR > 1 && NF { count++ } END { print count + 0 }')"
+    total=$((total + mise_count))
+{{ end }}
+    echo "$total"
+}
+
+print_section() {
+    if [[ "$printed_section" == true ]]; then
+        echo
+    fi
+    echo "$1"
+    echo "${1//?/=}"
+    printed_section=true
+}
+
+list_updates() {
+    local printed_section=false
+{{ if $hasBrew }}
+    print_section "Homebrew packages"
+    brew outdated 2>/dev/null || true
+{{ end }}
+{{ if $hasParu }}
+    print_section "Arch Linux packages"
+    if command -v checkupdates >/dev/null 2>&1; then
+        checkupdates 2>/dev/null || true
+    else
+        echo "checkupdates not found"
+    fi
+
+    print_section "AUR packages"
+    paru -Qua 2>/dev/null || true
+{{ end }}
+{{ if $hasMise }}
+    print_section "mise tools"
+    mise outdated 2>/dev/null || true
+{{ end }}
+    return 0
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        --count)
+            set -euo pipefail
+            count_updates
+            exit
+            ;;
+        --list)
+            set -euo pipefail
+            list_updates
+            exit
+            ;;
+    esac
+done
 
 {{ if and (eq .osid "darwin") (eq .hostType "work") $hasBrew }}
 echo "Updating Homebrew packages..."
@@ -45,9 +121,12 @@ update_mirrors() (
     fi
 )
 
-if command -v rate-mirrors >/dev/null 2>&1; then
-    update_mirrors || exit 1
-fi
+for arg in "$@"; do
+    if [[ "$arg" == "--rank-mirrors" ]] && command -v rate-mirrors >/dev/null 2>&1; then
+        update_mirrors || exit 1
+        break
+    fi
+done
 {{ end }}
 {{ if $hasParu }}
 echo "Updating Arch Linux and AUR packages (including Git packages)..."
