@@ -63,6 +63,7 @@ data:
         {{ if and (eq .chezmoi.os "linux") (eq $hostType "desktop" "laptop") -}}
         # Desktop-only applications, services, themes, and fonts.
         - adw-gtk-theme
+        - apple_cursor
         - brave-origin-bin
         - cliphist
         - ddcutil

@@ -57,6 +57,14 @@ radius = 3
 [input.keyboard]
 numlock_toggle = true
 
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.5
+
+[input.cursor]
+theme = "macOS"
+size = 24
+
 # ==============================================================================
 # Keybinds
 # Defining this table replaces the built-in bind set, so every active bind that
