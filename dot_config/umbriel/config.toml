@@ -246,6 +246,22 @@ border_width = 0
 corner_radius = 0
 shadow = false
 
+## Brave
+# Brave Bitwarden
+[[window_rule]]
+match.app_id = "^brave-nngceckbapebfimnlniiiahkandclblb-.+$"
+match.title = "^Bitwarden$"
+default_floating = true
+
+# flickering window
+[[window_rule]]
+match.app_id = "^brave-nngceckbapebfimnlniiiahkandclblb-.+$"
+match.title = "^_crx_nngceckbapebfimnlniiiahkandclblb$"
+default_floating = true
+opacity = 0.0 # make it invisible
+border_width = 0
+shadow = false
+
 # ==============================================================================
 # Layer rules
 # https://docs.noctalia.dev/umbriel/layer-rules/
